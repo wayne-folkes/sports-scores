@@ -90,8 +90,8 @@ test('summary: cache key format for pre-game', () => {
 });
 
 test('summary: model selection per game state', () => {
-  assert.equal(selectModelAndPrompt('final').model, 'global.amazon.ergo-1.0');
-  assert.equal(selectModelAndPrompt('post').model, 'global.amazon.ergo-1.0');
+  assert.equal(selectModelAndPrompt('final').model, 'amazon.ergo-1.0');
+  assert.equal(selectModelAndPrompt('post').model, 'amazon.ergo-1.0');
   assert.equal(selectModelAndPrompt('in').model, 'meta.llama4-scout-17b-instruct-v1:0');
   assert.equal(selectModelAndPrompt('pre').model, 'meta.llama4-scout-17b-instruct-v1:0');
 });

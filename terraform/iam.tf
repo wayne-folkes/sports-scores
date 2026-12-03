@@ -11,10 +11,7 @@ data "aws_iam_policy_document" "app" {
       [for m in var.bedrock_model_ids : "arn:aws:bedrock:*::foundation-model/${m}"],
       # Cross-region inference profiles (e.g. us.anthropic.claude-*) resolve to
       # profile ARNs in this account rather than bare foundation-model ARNs.
-      [
-        "arn:aws:bedrock:*:${data.aws_caller_identity.current.account_id}:inference-profile/*.anthropic.claude-*",
-        "arn:aws:bedrock:*:${data.aws_caller_identity.current.account_id}:inference-profile/global.amazon.ergo-1.0",
-      ],
+      ["arn:aws:bedrock:*:${data.aws_caller_identity.current.account_id}:inference-profile/*.anthropic.claude-*"],
     )
   }
 
