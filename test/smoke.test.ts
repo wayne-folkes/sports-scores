@@ -97,6 +97,33 @@ test('smoke: sends the Vercel bypass token when configured', async () => {
   });
 });
 
+test('smoke: a redirect to a sign-in page is reported as Deployment Protection', async () => {
+  // Stand-in for Vercel's login page: a different host that answers 200 HTML.
+  const login = http.createServer((_req, res) => {
+    res.writeHead(200, { 'content-type': 'text/html' });
+    res.end('<html><body>Log in to Vercel</body></html>');
+  });
+  await new Promise<void>((resolve) => login.listen(0, '127.0.0.1', resolve));
+  const loginUrl = `http://localhost:${(login.address() as AddressInfo).port}/login`;
+  const protectedDeployment = http.createServer((_req, res) => {
+    res.writeHead(307, { location: loginUrl });
+    res.end();
+  });
+  await new Promise<void>((resolve) => protectedDeployment.listen(0, '127.0.0.1', resolve));
+  try {
+    const baseUrl = `http://127.0.0.1:${(protectedDeployment.address() as AddressInfo).port}`;
+    const results = await runSmoke(baseUrl, fast);
+    assert.ok(results.length > 0);
+    for (const r of results) {
+      assert.equal(r.status, 'fail', r.name);
+      assert.match(r.detail, /redirected to localhost:\d+ .*SMOKE_BYPASS_TOKEN/, r.name);
+    }
+  } finally {
+    protectedDeployment.close();
+    login.close();
+  }
+});
+
 test('smoke: unreachable deployment fails every check', async () => {
   const results = await runSmoke('http://127.0.0.1:1', fast);
   assert.ok(results.every((r) => r.status === 'fail' || r.status === 'skip'));
