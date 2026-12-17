@@ -45,6 +45,13 @@ function makeGet(baseUrl: string, bypassToken?: string): Get {
       headers: bypassToken ? { 'x-vercel-protection-bypass': bypassToken } : {},
       signal: AbortSignal.timeout(timeoutMs),
     });
+    // A protected deployment sends unauthenticated requests to Vercel's sign-in
+    // page, which fetch follows and which answers 200: without this guard every
+    // check fails with a confusing "no #root" / "ok is not true" instead.
+    const finalHost = new URL(response.url).host;
+    if (response.redirected && finalHost !== new URL(base).host) {
+      throw new Error(`${path}: redirected to ${finalHost} (Vercel Deployment Protection? set SMOKE_BYPASS_TOKEN)`);
+    }
     const text = await response.text();
     let body: Reply['body'] = null;
     try {
