@@ -23,8 +23,7 @@ function App() {
               <h1>Sports Scores</h1>
             </div>
           </div>
-          <div className="app-header__meta" aria-label="App highlights">
-            <span className="app-header__pill app-header__pill--live">Live</span>
+          <div className="app-header__meta">
             <select
               className="app-header__theme-select"
               value={theme}

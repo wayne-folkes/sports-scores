@@ -1,0 +1,91 @@
+.compact-game {
+  container-type: inline-size;
+}
+
+.compact-game + .compact-game {
+  border-top: 1px solid var(--border-strong);
+}
+
+.compact-game__row {
+  display: grid;
+  grid-template-columns: 33% minmax(0, 1fr) 9.75ch;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  min-height: 48px;
+  padding: 7px 2%;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font: 600 1rem/1.3 var(--font);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.compact-game__row--scheduled {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+button.compact-game__row:hover {
+  background: var(--bg-card-hover);
+}
+
+.compact-game__row:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+
+.compact-game__at,
+.compact-game__status {
+  color: var(--text-secondary);
+}
+
+.compact-game__status {
+  font-size: 0.8em;
+  text-transform: uppercase;
+}
+
+.compact-game__status--live {
+  color: var(--status-live);
+}
+
+.compact-game__score {
+  font-size: 1.15em;
+  text-align: right;
+  white-space: nowrap;
+  word-spacing: -0.2em;
+}
+
+.sport-widget--wire .compact-game__stamp {
+  display: inline-block;
+  max-width: 100%;
+  padding: 1px 4px;
+  border: 1px solid currentColor;
+  transform: rotate(-2deg);
+  font-size: 0.9em;
+}
+
+@container (max-width: 460px) {
+  .compact-game__clock {
+    display: block;
+    margin-top: 3px;
+  }
+}
+
+@container (max-width: 340px) {
+  .compact-game__row {
+    font-size: 0.875rem;
+    gap: 4px;
+  }
+}
+
+@container (max-width: 250px) {
+  .compact-game__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .compact-game__status {
+    grid-column: 1 / -1;
+  }
+}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Game } from '../../../../api/_lib/types';
 import { formatScheduledTime, getFinalStatusLabel } from '../../utils/gameStatus';
+import { generateHeadline } from '../../utils/generateHeadline';
 import './ScoreCard.css';
 
 function TeamLogo({ logo, abbreviation, name }: { logo: string; abbreviation: string; name: string }) {
@@ -23,10 +24,11 @@ function TeamLogo({ logo, abbreviation, name }: { logo: string; abbreviation: st
 
 interface ScoreCardProps {
   game: Game;
+  featured?: boolean;
   onOpenBoxScore?: (game: Game) => void;
 }
 
-export default function ScoreCard({ game, onOpenBoxScore }: ScoreCardProps) {
+export default function ScoreCard({ game, featured, onOpenBoxScore }: ScoreCardProps) {
   const {
     status,
     statusDetail,
@@ -66,7 +68,7 @@ export default function ScoreCard({ game, onOpenBoxScore }: ScoreCardProps) {
   return (
     <article className={`scorecard${isLive ? ' scorecard--live' : ''}${liveSituation?.isRedZone ? ' scorecard--red-zone' : ''}`}>
       <div className="scorecard__status">
-        {isLive && <span className="scorecard__badge scorecard__badge--live">● LIVE</span>}
+        {isLive && <span className="scorecard__badge scorecard__badge--live">LIVE{!liveSituation && statusDetail ? ` · ${statusDetail}` : ''}</span>}
         {isFinal && (
           <span className="scorecard__badge scorecard__badge--final">
             {getFinalStatusLabel(statusDetail)}
@@ -78,6 +80,8 @@ export default function ScoreCard({ game, onOpenBoxScore }: ScoreCardProps) {
           </span>
         )}
       </div>
+
+      {featured && <h3 className="scorecard__headline">{generateHeadline(game)}</h3>}
 
       {liveSituation && (
         <div className="scorecard__situation">
@@ -131,7 +135,7 @@ export default function ScoreCard({ game, onOpenBoxScore }: ScoreCardProps) {
 
       {canViewBoxScore && (
         <div className="scorecard__footer">
-          <button className="scorecard__action" onClick={() => onOpenBoxScore?.(game)}>
+          <button className="scorecard__action" aria-label={`View box score for ${awayTeam.name} at ${homeTeam.name}`} onClick={() => onOpenBoxScore?.(game)}>
             View box score
           </button>
         </div>

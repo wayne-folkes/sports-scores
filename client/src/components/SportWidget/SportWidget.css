@@ -1,6 +1,7 @@
 /* ── SportWidget ───────────────────────────────────────────────────────── */
 
 .sport-widget {
+  container-type: inline-size;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -26,7 +27,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px 16px 14px;
+  padding: 12px;
   user-select: none;
   cursor: grab;
   overflow: hidden;
@@ -163,7 +164,7 @@
   border-radius: var(--radius-sm);
   background: transparent;
   border: 1px solid var(--border);
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-family: var(--font);
   font-size: 0.68rem;
   font-weight: 600;
@@ -308,8 +309,8 @@
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--text-muted);
-  padding: 0.25rem 4px 0.25rem 0;
+  color: var(--text-secondary);
+  padding: 6px;
   margin: 4px 0 2px;
   border-bottom: 1px solid var(--border);
 }
@@ -373,40 +374,30 @@
   animation: sport-widget-shimmer 1.8s linear infinite;
 }
 
-/* ── Mobile ────────────────────────────────────────────────────────────── */
+.sport-widget__live-game {
+  border-left: 3px solid var(--status-live);
+  background: color-mix(in srgb, var(--status-live) 4%, transparent);
+}
 
-@media (max-width: 640px) {
-  .sport-widget__header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-    cursor: default;
-  }
+.sport-widget__live-game + .sport-widget__live-game,
+.sport-widget__body section + section {
+  border-top: 1px solid var(--border-strong);
+}
 
-  .sport-widget__header:active {
-    cursor: default;
-  }
+@container (max-width: 560px) {
+  .sport-widget__control-label { display: none; }
+  .sport-widget__refresh, .sport-widget__edit { min-width: 36px; }
+}
 
-  .sport-widget__header-right {
-    width: 100%;
-    justify-content: flex-start;
-  }
+@container (max-width: 410px) {
+  .sport-widget__header { padding: 10px; gap: 6px; }
+  .sport-widget__icon-shell { display: none; }
+  .sport-widget__updated { padding: 0; border: none; letter-spacing: 0; }
+  .sport-widget__body { padding: 6px; }
+}
 
-  .sport-widget__updated {
-    flex: 1;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .sport-widget__control-label {
-    display: none;
-  }
-
-  .sport-widget__refresh,
-  .sport-widget__edit {
-    min-width: 34px;
-    padding: 0 10px;
-  }
+@container (max-width: 310px) {
+  .sport-widget__updated { display: none; }
 }
 
 /* ── Wire theme additions ──────────────────────────────────────────────── */
@@ -448,32 +439,6 @@
   91% { opacity: 1; }
 }
 
-.sport-widget__updated--wire {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--wire-live, var(--status-live));
-  border-color: transparent;
-  background: transparent;
-}
-
-.sport-widget__live-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--wire-live, var(--status-live));
-  display: inline-block;
-  animation: sport-widget-pulse-wire 1.6s ease-in-out infinite;
-}
-
-@keyframes sport-widget-pulse-wire {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.25; }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .sport-widget__perf i,
-  .sport-widget__live-dot {
-    animation: none;
-  }
+  .sport-widget__perf i { animation: none; }
 }
