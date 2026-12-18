@@ -3,12 +3,14 @@ import { awsCredentialsProvider } from '@vercel/functions/oidc';
 import type { BoxscoreResponse } from './types';
 
 const region = process.env.SUMMARY_AWS_REGION || 'us-east-1';
-const modelFinal = process.env.SUMMARY_MODEL_FINAL || 'global.amazon.ergo-1.0';
-// Scout requires geographic inference, including when an older deployment
-// explicitly sets the bare model ID. Preserve other profile IDs and ARNs.
-const scout = 'meta.llama4-scout-17b-instruct-v1:0';
+const defaultProfile = 'global.amazon.ergo-1.0';
+const modelFinal = process.env.SUMMARY_MODEL_FINAL || defaultProfile;
+
+// Older deployments may pin either form of Scout. Bedrock now rejects both
+// for this account because the provider retired access to inactive users.
 export function resolveLiveModel(override?: string): string {
-  return !override || override === scout ? `us.${scout}` : override;
+  const scout = 'meta.llama4-scout-17b-instruct-v1:0';
+  return !override || override === scout || override === `us.${scout}` ? defaultProfile : override;
 }
 const modelLive = resolveLiveModel(process.env.SUMMARY_MODEL_LIVE);
 
