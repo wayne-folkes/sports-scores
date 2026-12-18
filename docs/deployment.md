@@ -87,7 +87,7 @@ It exits non-zero if any check fails.
 
 After Vercel reports a successful production deployment, `.github/workflows/smoke-test.yml` checks the public site at `https://sports.folkes.dev` without a bypass token. The deployment-specific URL can redirect to Vercel sign-in even when the public site is available.
 
-For a manual check, choose **Actions → Smoke test → Run workflow** and enter a trusted deployment URL. Manual runs send the bypass token to that URL if the secret is configured.
+For a manual check, choose **Actions → Smoke test → Run workflow** and enter a trusted deployment URL. The CLI sends a configured bypass token only to HTTPS deployment URLs matching `sports-scores-<9-character-id>-waynefolkes-projects.vercel.app` and refuses redirects on those authenticated requests.
 
 | Setting | Where | Purpose |
 |---------|-------|---------|

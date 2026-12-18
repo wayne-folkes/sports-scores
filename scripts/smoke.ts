@@ -43,6 +43,7 @@ function makeGet(baseUrl: string, bypassToken?: string): Get {
   return async (path, timeoutMs = 15000) => {
     const response = await fetch(base + path, {
       headers: bypassToken ? { 'x-vercel-protection-bypass': bypassToken } : {},
+      redirect: bypassToken ? 'error' : 'follow',
       signal: AbortSignal.timeout(timeoutMs),
     });
     // A protected deployment sends unauthenticated requests to Vercel's sign-in
@@ -185,6 +186,11 @@ export async function runSmoke(baseUrl: string, options: SmokeOptions = {}): Pro
   return results;
 }
 
+// Only send the CI secret to immutable deployment URLs for this project.
+export function isProjectDeployment(baseUrl: string): boolean {
+  return /^https:\/\/sports-scores-[a-z0-9]{9}-waynefolkes-projects\.vercel\.app\/?$/.test(baseUrl);
+}
+
 async function main() {
   // pnpm forwards the `--` separator in `pnpm run smoke -- <url>` as an argument.
   const baseUrl = process.argv.slice(2).find((arg) => arg !== '--') || process.env.SMOKE_BASE_URL;
@@ -194,7 +200,7 @@ async function main() {
   }
 
   console.log(`Smoke testing ${baseUrl}\n`);
-  const results = await runSmoke(baseUrl, { bypassToken: process.env.SMOKE_BYPASS_TOKEN });
+  const results = await runSmoke(baseUrl, { bypassToken: isProjectDeployment(baseUrl) ? process.env.SMOKE_BYPASS_TOKEN : undefined });
 
   const icon = { pass: 'PASS', fail: 'FAIL', skip: 'SKIP' };
   for (const r of results) console.log(`${icon[r.status]}  ${r.name} — ${r.detail}`);

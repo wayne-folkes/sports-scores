@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deriveGameState, buildCacheKey, buildCacheControl, isLiveRecordStale } from '../api/_lib/summaryHandler';
-import { selectModelAndPrompt } from '../api/_lib/summarize';
+import { resolveLiveModel, selectModelAndPrompt } from '../api/_lib/summarize';
 
 // Test game state derivation with state field preference
 test('summary: deriveGameState prefers statusType.state when available', () => {
@@ -158,4 +158,11 @@ test('summary: lock re-acquisition after 180 second boundary', () => {
 
   const oldRecord = new Date(Date.now() - 181000).toISOString();
   assert.equal(isStale(oldRecord), true);
+});
+
+test('summary: upgrade the legacy Scout override and preserve other profiles', () => {
+  const scout = 'meta.llama4-scout-17b-instruct-v1:0';
+  assert.equal(resolveLiveModel(scout), `us.${scout}`);
+  assert.equal(resolveLiveModel(`us.${scout}`), `us.${scout}`);
+  assert.equal(resolveLiveModel('custom-profile'), 'custom-profile');
 });

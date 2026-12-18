@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { runSmoke } from '../scripts/smoke';
+import { isProjectDeployment, runSmoke } from '../scripts/smoke';
 
 interface MockOptions {
   games?: { id: string; status: string }[];
@@ -128,4 +128,14 @@ test('smoke: unreachable deployment fails every check', async () => {
   const results = await runSmoke('http://127.0.0.1:1', fast);
   assert.ok(results.every((r) => r.status === 'fail' || r.status === 'skip'));
   assert.ok(results.some((r) => r.status === 'fail'));
+});
+
+test('smoke: restrict the CI token to this project’s HTTPS deployment URLs', () => {
+  const url = 'https://sports-scores-ihno1ieh3-waynefolkes-projects.vercel.app';
+  assert.ok(isProjectDeployment(url));
+  assert.ok(isProjectDeployment(url + '/'));
+  for (const other of ['https://sports.folkes.dev', url + '.example.org', url + '@example.org',
+    url.replace('https:', 'http:'), url.replace('waynefolkes', 'other')]) {
+    assert.equal(isProjectDeployment(other), false);
+  }
 });
