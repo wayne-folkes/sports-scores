@@ -1,4 +1,4 @@
-import { QueryClient, useQuery } from '@tanstack/react-query';
+import { QueryClient, queryOptions, useQuery } from '@tanstack/react-query';
 import type {
   BoxscoreResponse,
   ScoreboardResponse,
@@ -28,12 +28,16 @@ async function fetchJson<T>(url: string, label: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-export function useScores(sport: string) {
-  return useQuery({
+export function scoreOptions(sport: string) {
+  return queryOptions({
     queryKey: ['scores', sport],
     queryFn: () => fetchJson<ScoreboardResponse>(`/api/scores/${sport}`, 'scores'),
     refetchInterval: SCORES_POLL_INTERVAL,
   });
+}
+
+export function useScores(sport: string) {
+  return useQuery(scoreOptions(sport));
 }
 
 // Team lists rarely change (the API caches them for an hour), so the widget's

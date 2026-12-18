@@ -47,6 +47,7 @@ sports-scores/
 │       ├── components/
 │       │   ├── CompactGame/    # Condensed game row shared by all themes
 │       │   ├── Dashboard/      # Responsive grid, sport picker and score layout
+│       │   ├── Scoreboard/     # Fullscreen rotation, controls and 3D game faces
 │       │   ├── SportWidget/    # Score fetching, refresh, Scores | Standings toggle
 │       │   ├── ScoreCard/      # Individual matchup cards
 │       │   ├── StandingsTable/ # League standings view
@@ -91,6 +92,8 @@ The app prefers browser storage for user-specific state.
 
 ## UX Behaviors
 
+- The 3D scoreboard opens in a modal over the mounted dashboard. It observes the existing score queries without additional polling. It cycles through live games, upcoming games and finals, prioritizing favorites within each group. Live only falls back to all games when none are live.
+- The scoreboard tracks each slide by sport and event ID. Score refreshes update the active face without restarting the 3D turn. Reduced motion disables the turn. The board requests a screen wake lock when supported and remains usable in the browser viewport if native fullscreen is unavailable.
 - Each league shows live games first, followed by the rest of the slate. Favorites lead each group, preserving feed order within each priority. Standings and league positions are independent of game order.
 - Editorial features one headline per league with detailed cards. Compact uses abbreviated matchups, status and scores or start times. Both layouts support box scores for live and completed games and work with every theme.
 - Widgets can be dragged and resized independently.

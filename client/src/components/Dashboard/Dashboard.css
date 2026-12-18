@@ -36,6 +36,22 @@
   background: var(--bg-card-hover);
 }
 
+.dashboard__board {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  background: var(--accent-dim);
+}
+
+@media (max-width: 480px) {
+  .dashboard__board span { display: none; }
+  .dashboard__toolbar .dashboard__toggle-btn,
+  .dashboard__toolbar .dashboard__layouts button {
+    padding-inline: 7px;
+    font-size: 0.75rem;
+    letter-spacing: 0;
+  }
+}
+
 .dashboard__layouts {
   display: flex;
   margin-left: auto;
