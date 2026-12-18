@@ -9,7 +9,7 @@ This app can be deployed to Vercel with zero environment variables for scores, t
 | `AWS_ROLE_ARN` | Yes, for summaries | IAM role Vercel assumes via OIDC — the `vercel_role_arn` output of `terraform/` |
 | `SUMMARY_TABLE` | No | DynamoDB table (default `sports-scores-summaries`) |
 | `SUMMARY_AWS_REGION` | No | AWS region (default `us-east-1`) |
-| `SUMMARY_MODEL_LIVE` | No | Preview and live summaries default to the US Llama 4 Scout inference profile `us.meta.llama4-scout-17b-instruct-v1:0` |
+| `SUMMARY_MODEL_LIVE` | No | Preview and live summaries default to `global.amazon.ergo-1.0`. Legacy Scout overrides also resolve to this profile. |
 | `SUMMARY_MODEL_FINAL` | No | Final recaps default to `global.amazon.ergo-1.0` |
 | `ESPN_API_BASE` | No | Override the ESPN base URL (e.g. for testing) |
 

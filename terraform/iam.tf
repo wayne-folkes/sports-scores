@@ -14,7 +14,6 @@ data "aws_iam_policy_document" "app" {
       [
         "arn:aws:bedrock:*:${data.aws_caller_identity.current.account_id}:inference-profile/*.anthropic.claude-*",
         "arn:aws:bedrock:*:${data.aws_caller_identity.current.account_id}:inference-profile/global.amazon.ergo-1.0",
-        "arn:aws:bedrock:${var.aws_region}:${data.aws_caller_identity.current.account_id}:inference-profile/us.meta.llama4-scout-17b-instruct-v1:0",
       ],
     )
   }

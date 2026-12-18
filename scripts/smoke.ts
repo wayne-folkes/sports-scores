@@ -71,8 +71,7 @@ function expectOk(reply: Reply, what: string) {
   expect(reply.status === 200, `${what}: expected HTTP 200, got ${reply.status}`);
 }
 
-// Live games first, then upcoming, then final: live and pre-game summaries use
-// the live model, so they exercise a different Bedrock model than recaps do.
+// Prefer live and pregame prompts, which can use a separate model override.
 const STATUS_RANK: Record<string, number> = { live: 0, scheduled: 1, final: 2 };
 
 async function findGame(get: Get): Promise<{ sport: string; id: string; status: string } | null> {
