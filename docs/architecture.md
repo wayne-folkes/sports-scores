@@ -73,7 +73,7 @@ sports-scores/
 2. The API fetches raw ESPN data and converts it into shapes tailored for the UI; Vercel's CDN caches responses per the `Cache-Control` headers.
 3. Widgets render all games for each selected sport, prioritizing live games and favorites.
 4. Opening a box score triggers a second API request to ESPN's summary endpoint for that event.
-5. The box score modal also requests `/api/summary`, which returns a Bedrock-generated write-up, cached in DynamoDB per game state.
+5. The box score modal also requests `/api/summary`, which returns a Bedrock-generated write-up, cached in DynamoDB per game state. Live and pregame requests use the US Llama 4 Scout inference profile. The app role permits the profile in the source region and the underlying model in its destination regions.
 
 ## Persistence
 

@@ -15,6 +15,7 @@
 - **Themes** — choose from six themes, including The Wire (default), with newspaper headlines, status stamps and tabular scores
 - **Score layouts** — choose Editorial (default) for a lead headline and detailed team rows or Compact for condensed matchups. The layout and theme are saved independently in this browser.
 - **Box scores** — open live/final games to view a team-vs-team stat breakdown from ESPN's summary endpoint (NFL adds passing, rushing and receiving leaders)
+- **AI summaries** — Amazon Bedrock generates game updates and recaps when configured. See [deployment and production checks](docs/deployment.md).
 
 ---
 

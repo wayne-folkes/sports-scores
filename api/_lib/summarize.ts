@@ -4,7 +4,11 @@ import type { BoxscoreResponse } from './types';
 
 const region = process.env.SUMMARY_AWS_REGION || 'us-east-1';
 const modelFinal = process.env.SUMMARY_MODEL_FINAL || 'global.amazon.ergo-1.0';
-const modelLive = process.env.SUMMARY_MODEL_LIVE || 'meta.llama4-scout-17b-instruct-v1:0';
+// Scout requires geographic inference, including when an older deployment
+// explicitly sets the bare model ID. Preserve other profile IDs and ARNs.
+const scout = 'meta.llama4-scout-17b-instruct-v1:0';
+const liveOverride = process.env.SUMMARY_MODEL_LIVE;
+const modelLive = !liveOverride || liveOverride === scout ? `us.${scout}` : liveOverride;
 
 let cachedClient: BedrockRuntimeClient | null = null;
 
