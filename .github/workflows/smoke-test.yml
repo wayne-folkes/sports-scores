@@ -1,8 +1,8 @@
-# Post-deploy smoke test. Runs scripts/smoke.ts against a deployment once
+# Post-deploy smoke test. Runs scripts/smoke.ts against the public site once
 # Vercel reports a production deploy as successful (Vercel's GitHub
 # integration emits deployment_status events), or against any URL on demand.
 #
-# If the deployment is behind Vercel Deployment Protection, add the project's
+# For manual checks behind Vercel Deployment Protection, add the project's
 # "Protection Bypass for Automation" secret as the SMOKE_BYPASS_TOKEN repo secret.
 
 name: Smoke test
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       base_url:
-        description: Deployment URL to test (e.g. https://sports-scores-silk.vercel.app)
+        description: Deployment URL to test (e.g. https://sports.folkes.dev)
         required: true
 
 permissions:
@@ -46,7 +46,7 @@ jobs:
 
       - name: Run smoke test
         env:
-          # Passed via env, never interpolated into the shell command.
-          SMOKE_BASE_URL: ${{ inputs.base_url || github.event.deployment_status.target_url }}
-          SMOKE_BYPASS_TOKEN: ${{ secrets.SMOKE_BYPASS_TOKEN }}
+          # Vercel protects deployment-specific URLs, even for production.
+          SMOKE_BASE_URL: ${{ inputs.base_url || 'https://sports.folkes.dev' }}
+          SMOKE_BYPASS_TOKEN: ${{ github.event_name == 'workflow_dispatch' && secrets.SMOKE_BYPASS_TOKEN || '' }}
         run: pnpm run smoke
