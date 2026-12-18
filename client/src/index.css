@@ -175,19 +175,6 @@ img {
   align-items: center;
 }
 
-.app-header__pill {
-  padding: 6px 12px;
-  border-radius: var(--radius-sm);
-  font-family: var(--font);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-primary);
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-}
-
 .app-header__theme-select {
   padding: 6px 10px;
   border-radius: var(--radius-sm);
@@ -217,62 +204,40 @@ img {
   color: var(--text-primary);
 }
 
-.app-header__pill--muted {
-  color: var(--text-secondary);
-  background: transparent;
-  border-color: transparent;
-}
-
-/* live dot in header */
-.app-header__pill--live {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--status-live);
-  background: var(--status-live-bg);
-  border-color: rgba(255, 53, 53, 0.2);
-}
-
-.app-header__pill--live::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--status-live);
-  animation: header-pulse 2s ease infinite;
-}
-
-@keyframes header-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
-}
-
 .app-main {
   width: min(1520px, 100%);
   margin: 0 auto;
-  padding: 24px 28px 48px;
+  padding: 0 28px 48px;
 }
 
 @media (max-width: 900px) {
   .app-header {
     padding: 0 18px;
   }
-
-  .app-header__pill--live {
-    display: none;
-  }
 }
 
 @media (max-width: 768px) {
   .app-main {
-    padding: 16px 16px 48px;
+    padding: 0 10px 36px;
   }
 
   .app-header {
-    height: 60px;
+    height: 58px;
+    padding: 0 12px;
   }
 
   .app-header h1 {
-    font-size: 1.45rem;
+    font-size: clamp(1.08rem, 5.3vw, 1.45rem);
+    white-space: nowrap;
+  }
+
+  .app-header__brand { gap: 8px; }
+  .app-header__icon { width: 32px; height: 32px; }
+  .app-header__eyebrow { display: none; }
+  .app-header__theme-select {
+    max-width: 39vw;
+    min-height: 36px;
+    font-size: 0.68rem;
+    letter-spacing: 0.02em;
   }
 }

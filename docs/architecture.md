@@ -45,7 +45,8 @@ sports-scores/
 │   └── src/
 │       ├── api/queries.ts      # TanStack Query hooks typed with api/_lib/types.ts
 │       ├── components/
-│       │   ├── Dashboard/      # Grid layout and widget persistence
+│       │   ├── CompactGame/    # Condensed game row shared by all themes
+│       │   ├── Dashboard/      # Responsive grid, sport picker and score layout
 │       │   ├── SportWidget/    # Score fetching, refresh, Scores | Standings toggle
 │       │   ├── ScoreCard/      # Individual matchup cards
 │       │   ├── StandingsTable/ # League standings view
@@ -70,7 +71,7 @@ sports-scores/
 
 1. The React client requests normalized sports data from the `api/` functions (Vercel in production, `scripts/dev-api.ts` locally) through the TanStack Query hooks in `client/src/api/queries.ts`. Components asking for the same data share one request and one cached response; scores poll every 30 s (live box scores too), polling pauses while the tab is hidden, and data refetches when the tab becomes visible.
 2. The API fetches raw ESPN data and converts it into shapes tailored for the UI; Vercel's CDN caches responses per the `Cache-Control` headers.
-3. Widgets render only the user-selected teams for each sport.
+3. Widgets render all games for each selected sport, prioritizing live games and favorites.
 4. Opening a box score triggers a second API request to ESPN's summary endpoint for that event.
 5. The box score modal also requests `/api/summary`, which returns a Bedrock-generated write-up, cached in DynamoDB per game state.
 
@@ -84,11 +85,14 @@ The app prefers browser storage for user-specific state.
 | `favoriteTeams.mlb` | Array of favorited MLB team IDs |
 | `favoriteTeams.nfl` | Array of favorited NFL team IDs |
 | `widgetView.<sport>` | `scores` or `standings` — the selected tab for NFL/NBA/MLB widgets |
-| `widgetLayout` | Saved react-grid-layout positions and sizes |
+| `visibleSports` | Selected sport IDs in dashboard order |
+| `theme` | Color and typography theme (default `wire`) |
+| `scoreLayout` | Dashboard-wide `editorial` (default) or `compact` |
 
 ## UX Behaviors
 
-- The layout is responsive and adapts to the system light/dark preference.
+- Each league shows live games first, followed by the rest of the slate. Favorites lead each group, preserving feed order within each priority. Standings and league positions are independent of game order.
+- Editorial features one headline per league with detailed cards. Compact uses abbreviated matchups, status and scores or start times. Both layouts support box scores for live and completed games and work with every theme.
 - Widgets can be dragged and resized independently.
 - Overflowing score lists scroll inside each widget instead of stretching the page.
 - Final games can show overtime or extra-inning labels when ESPN includes that detail.

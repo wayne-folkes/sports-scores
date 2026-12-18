@@ -64,6 +64,8 @@ function useIsMobile(breakpoint = 768) {
 
 export default function Dashboard() {
   const [visibleSports, setVisibleSports] = useLocalStorage<string[]>('visibleSports', ['nba', 'mlb']);
+  const [layout, setLayout] = useLocalStorage('scoreLayout', 'editorial');
+  const compact = layout === 'compact';
   const [showSportPicker, setShowSportPicker] = useState(false);
   const { width, containerRef } = useContainerWidth();
   const isMobile = useIsMobile(768);
@@ -76,51 +78,20 @@ export default function Dashboard() {
     );
   };
 
-  if (isMobile) {
-    return (
-      <section className="dashboard">
-        <div className="dashboard__toolbar">
-          <button
-            className="dashboard__toggle-btn"
-            onClick={() => setShowSportPicker(!showSportPicker)}
-          >
-            Sports
-          </button>
-          {showSportPicker && (
-            <div className="dashboard__sport-picker">
-              {ALL_SPORTS.map((sport) => (
-                <label key={sport} className="dashboard__sport-option">
-                  <input
-                    type="checkbox"
-                    checked={visibleSports.includes(sport)}
-                    onChange={() => toggleSport(sport)}
-                  />
-                  <span>{SPORT_LABELS[sport]}</span>
-                </label>
-              ))}
-            </div>
-          )}
-        </div>
-        <div className="dashboard-mobile-stack">
-          {visibleSports.map((sport) => (
-            <div key={sport} className="dashboard-mobile-stack__item">
-              <SportWidget sport={sport} isReorderable={false} />
-            </div>
-          ))}
-        </div>
-      </section>
-    );
-  }
-
   return (
     <section className="dashboard">
       <div className="dashboard__toolbar">
         <button
           className="dashboard__toggle-btn"
+          aria-expanded={showSportPicker}
           onClick={() => setShowSportPicker(!showSportPicker)}
         >
           Sports
         </button>
+        <div className="dashboard__layouts" role="group" aria-label="Score layout">
+          <button aria-pressed={!compact} onClick={() => setLayout('editorial')}>Editorial</button>
+          <button aria-pressed={compact} onClick={() => setLayout('compact')}>Compact</button>
+        </div>
         {showSportPicker && (
           <div className="dashboard__sport-picker">
             {ALL_SPORTS.map((sport) => (
@@ -137,7 +108,16 @@ export default function Dashboard() {
         )}
       </div>
       <div ref={containerRef} className="dashboard-container">
-        {visibleSports.length > 0 && (
+        {isMobile && (
+          <div className="dashboard-mobile-stack">
+            {visibleSports.map((sport) => (
+              <div key={sport} className="dashboard-mobile-stack__item">
+                <SportWidget sport={sport} compact={compact} isReorderable={false} />
+              </div>
+            ))}
+          </div>
+        )}
+        {!isMobile && visibleSports.length > 0 && (
           <ResponsiveGridLayout
             className="dashboard-grid"
             layouts={layouts}
@@ -152,7 +132,7 @@ export default function Dashboard() {
           >
             {visibleSports.map((sport) => (
               <div key={sport} className="dashboard-widget-wrapper">
-                <SportWidget sport={sport} />
+                <SportWidget sport={sport} compact={compact} />
               </div>
             ))}
           </ResponsiveGridLayout>

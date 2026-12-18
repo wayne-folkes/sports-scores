@@ -19,10 +19,11 @@ function useChangeCount(score: number | null): number {
 
 interface WireBulletinProps {
   game: Game;
+  featured?: boolean;
   onOpenBoxScore?: (game: Game) => void;
 }
 
-export default function WireBulletin({ game, onOpenBoxScore }: WireBulletinProps) {
+export default function WireBulletin({ game, featured, onOpenBoxScore }: WireBulletinProps) {
   const {
     status,
     statusDetail,
@@ -40,12 +41,7 @@ export default function WireBulletin({ game, onOpenBoxScore }: WireBulletinProps
 
   const homeChangeCount = useChangeCount(homeScore);
   const awayChangeCount = useChangeCount(awayScore);
-  const justInCount = homeChangeCount + awayChangeCount;
-
-  const headline = generateHeadline(game);
-  const dateline = `${(homeTeam?.name || homeTeam?.shortName || 'Home').toUpperCase()} —`;
-
-  let stampText = formatScheduledTime(startTime);
+  let stampText = formatScheduledTime(startTime) || 'TBD';
   let stampClass = 'wire-bulletin__stamp--sched';
   if (isLive) {
     stampText = statusDetail ? `Live · ${statusDetail}` : 'Live';
@@ -64,60 +60,31 @@ export default function WireBulletin({ game, onOpenBoxScore }: WireBulletinProps
   return (
     <article className="wire-bulletin">
       <div className="wire-bulletin__top">
-        <span className="wire-bulletin__dateline">{dateline}</span>
-        <span className="wire-bulletin__status-group">
-          <span className={`wire-bulletin__stamp ${stampClass}`}>{stampText}</span>
-          {justInCount > 0 && (
-            <span key={`just-in-${justInCount}`} className="wire-bulletin__just-in">Just in</span>
-          )}
-        </span>
+        <span className={`wire-bulletin__stamp ${stampClass}`}>{stampText}</span>
+        {canViewBoxScore && (
+          <button className="wire-bulletin__action" aria-label={`View box score for ${awayTeam.name} at ${homeTeam.name}`} onClick={handleOpen}>View box score</button>
+        )}
       </div>
-
-      <h3 className="wire-bulletin__headline">{headline}</h3>
-
-      <div
-        className={`wire-bulletin__row${canViewBoxScore ? ' wire-bulletin__row--clickable' : ''}`}
-        onClick={canViewBoxScore ? handleOpen : undefined}
-        role={canViewBoxScore ? 'button' : undefined}
-        tabIndex={canViewBoxScore ? 0 : undefined}
-        onKeyDown={canViewBoxScore ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleOpen(); } } : undefined}
-      >
-        <span className="wire-bulletin__team">
-          {awayTeam?.shortName || awayTeam?.name}
-          {awayTeam?.record ? ` (${awayTeam.record})` : ''}
-        </span>
-        <span
-          key={`away-score-${awayChangeCount}`}
-          className={`wire-bulletin__score${awayChangeCount > 0 ? ' wire-bulletin__score--flash' : ''}`}
-        >
-          {showScores ? (awayScore ?? 0) : '--'}
-        </span>
-      </div>
-
-      <div
-        className={`wire-bulletin__row${canViewBoxScore ? ' wire-bulletin__row--clickable' : ''}`}
-        onClick={canViewBoxScore ? handleOpen : undefined}
-        role={canViewBoxScore ? 'button' : undefined}
-        tabIndex={canViewBoxScore ? 0 : undefined}
-        onKeyDown={canViewBoxScore ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleOpen(); } } : undefined}
-      >
-        <span className="wire-bulletin__team">
-          {homeTeam?.shortName || homeTeam?.name}
-          {homeTeam?.record ? ` (${homeTeam.record})` : ''}
-        </span>
-        <span
-          key={`home-score-${homeChangeCount}`}
-          className={`wire-bulletin__score${homeChangeCount > 0 ? ' wire-bulletin__score--flash' : ''}`}
-        >
-          {showScores ? (homeScore ?? 0) : '--'}
-        </span>
-      </div>
-
-      {canViewBoxScore && (
-        <div className="wire-bulletin__footer">
-          <button className="wire-bulletin__action" onClick={handleOpen}>View box score</button>
-        </div>
-      )}
+      {featured && <h3 className="wire-bulletin__headline">{generateHeadline(game)}</h3>}
+      {([awayTeam, homeTeam] as const).map((team, index) => {
+        const score = index === 0 ? awayScore : homeScore;
+        const other = index === 0 ? homeScore : awayScore;
+        const changes = index === 0 ? awayChangeCount : homeChangeCount;
+        const leading = score != null && other != null && score > other;
+        return (
+          <div key={team.id} className="wire-bulletin__row">
+            <span className="wire-bulletin__team">
+              {leading ? <strong>{team.shortName || team.name}</strong> : team.shortName || team.name}
+              {team.record && <small> ({team.record})</small>}
+            </span>
+            {showScores && (
+              <span key={changes} className={`wire-bulletin__score${changes ? ' wire-bulletin__score--flash' : ''}`}>
+                {score ?? '–'}
+              </span>
+            )}
+          </div>
+        );
+      })}
     </article>
   );
 }

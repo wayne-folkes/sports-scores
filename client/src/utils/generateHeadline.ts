@@ -22,34 +22,15 @@ export function generateHeadline(game: Game): string {
     return time ? `${away} and ${home} meet at ${time}` : `${away} and ${home} face off today`;
   }
 
-  if (homeScore == null || awayScore == null) {
-    return `${away} at ${home}`;
+  if (homeScore == null || awayScore == null) return `${away} at ${home}`;
+  if (homeScore === awayScore) {
+    return status === 'live' ? `${away} and ${home} tied` : `${away} and ${home} finish level`;
   }
 
-  if (status === 'live') {
-    if (homeScore === awayScore) {
-      return `${home} and ${away} tied at ${homeScore}${statusDetail ? ` (${statusDetail})` : ''}`;
-    }
-    const leader = homeScore > awayScore ? home : away;
-    const trailer = homeScore > awayScore ? away : home;
-    const leaderScore = Math.max(homeScore, awayScore);
-    const trailerScore = Math.min(homeScore, awayScore);
-    return `${leader} leads ${trailer}, ${leaderScore}-${trailerScore}${statusDetail ? ` (${statusDetail})` : ''}`;
-  }
-
-  // status === 'final'
   const winner = homeScore > awayScore ? home : away;
   const loser = homeScore > awayScore ? away : home;
-  const winnerScore = Math.max(homeScore, awayScore);
-  const loserScore = Math.min(homeScore, awayScore);
-  const margin = winnerScore - loserScore;
-
-  const finalLabel = getFinalStatusLabel(statusDetail);
-  const isOvertime = /OT/i.test(finalLabel);
-
-  if (isOvertime) {
-    return `${winner} outlasts ${loser} in overtime, ${winnerScore}-${loserScore}`;
-  }
-
-  return `${winner} ${marginVerb(margin)} ${loser}, ${winnerScore}-${loserScore}`;
+  const margin = Math.abs(homeScore - awayScore);
+  if (status === 'live') return `${winner} ahead of ${loser} by ${margin}`;
+  if (/OT/i.test(getFinalStatusLabel(statusDetail))) return `${winner} outlast ${loser} in overtime`;
+  return `${winner} ${marginVerb(margin)} ${loser} by ${margin}`;
 }

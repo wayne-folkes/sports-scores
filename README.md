@@ -10,10 +10,10 @@
 - **NFL game situation** — live NFL cards show quarter/clock, down & distance, a 🏈 possession marker, and a red-zone highlight
 - **League standings** — NFL, NBA and MLB widgets have a Scores | Standings toggle; favorite teams are highlighted
 - **Draggable, resizable widgets** — powered by react-grid-layout; arrange the board however you like
-- **Favorite teams** — pin preferred teams per sport; selections persist across sessions
+- **Favorite teams** — live games lead each sport, with favorites first among live games and again among the remaining games
 - **Auto-refresh** — scores update every 30 seconds; pauses automatically when the browser tab is hidden (Page Visibility API)
-- **Light / dark theme** — adapts to your system color scheme via CSS `prefers-color-scheme`
-- **Persistent layout** — widget positions are saved to localStorage and restored on reload
+- **Themes** — choose from six themes, including The Wire (default), with newspaper headlines, status stamps and tabular scores
+- **Score layouts** — choose Editorial (default) for a lead headline and detailed team rows or Compact for condensed matchups. The layout and theme are saved independently in this browser.
 - **Box scores** — open live/final games to view a team-vs-team stat breakdown from ESPN's summary endpoint (NFL adds passing, rushing and receiving leaders)
 
 ---

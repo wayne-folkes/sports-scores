@@ -39,6 +39,12 @@
   padding: 9px 14px 0;
 }
 
+.scorecard__headline {
+  margin: 6px 14px 0;
+  font: 600 1.25rem/1.2 var(--font);
+  color: var(--text-primary);
+}
+
 .scorecard__badge {
   display: inline-flex;
   align-items: center;

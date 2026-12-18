@@ -1,6 +1,6 @@
 .wire-bulletin {
   position: relative;
-  padding: 14px 16px 12px;
+  padding: 10px 8px;
   border-top: 1px solid var(--wire-rule, var(--border));
   background: transparent;
 }
@@ -12,35 +12,21 @@
 .wire-bulletin__top {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.wire-bulletin__dateline {
-  font-family: var(--font);
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-}
-
-.wire-bulletin__status-group {
-  display: flex;
   align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .wire-bulletin__stamp {
   font-family: var(--font);
-  font-size: 0.62rem;
+  font-size: 0.71rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   border: 1.5px solid currentColor;
   border-radius: var(--radius-sm);
   padding: 2px 7px;
   transform: rotate(-3deg);
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .wire-bulletin__stamp--live {
@@ -55,28 +41,13 @@
   color: var(--wire-brass, var(--accent));
 }
 
-.wire-bulletin__just-in {
-  font-family: var(--font);
-  font-size: 0.58rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--wire-live, var(--status-live));
-  animation: wire-just-in-fade 3s ease-out forwards;
-}
-
-@keyframes wire-just-in-fade {
-  0% { opacity: 1; }
-  70% { opacity: 1; }
-  100% { opacity: 0; }
-}
-
 .wire-bulletin__headline {
   font-family: var(--font-display);
   font-weight: 600;
   font-style: italic;
-  font-size: 1.05rem;
-  line-height: 1.35;
-  margin-top: 8px;
+  font-size: 1.35rem;
+  line-height: 1.16;
+  margin: 6px 0;
   color: var(--text-primary);
   max-width: 46ch;
 }
@@ -85,7 +56,7 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  padding: 6px 0;
+  padding: 4px 0;
   border-top: 1px solid transparent;
   font-family: var(--font);
 }
@@ -94,26 +65,21 @@
   border-top-color: var(--wire-rule, var(--border));
 }
 
-.wire-bulletin__row--clickable {
-  cursor: pointer;
-}
-
-.wire-bulletin__row--clickable:hover {
-  background: var(--bg-soft);
-}
-
 .wire-bulletin__team {
-  font-size: 0.82rem;
+  font-size: 0.94rem;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.wire-bulletin__team small {
+  font-size: 0.8rem;
   color: var(--text-secondary);
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .wire-bulletin__score {
   font-family: var(--font);
-  font-size: 1rem;
+  font-size: 1.55rem;
+  line-height: 1.1;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
@@ -130,12 +96,6 @@
   100% { background: transparent; color: var(--text-primary); }
 }
 
-.wire-bulletin__footer {
-  display: flex;
-  justify-content: flex-end;
-  padding-top: 8px;
-}
-
 .wire-bulletin__action {
   font-family: var(--font);
   font-size: 0.68rem;
@@ -144,9 +104,20 @@
   color: var(--text-secondary);
   border: 1px solid var(--wire-rule, var(--border));
   border-radius: var(--radius-sm);
-  padding: 4px 9px;
+  padding: 5px 7px;
+  flex-shrink: 0;
   background: transparent;
-  transition: color 150ms, border-color 150ms;
+}
+
+.wire-bulletin__action::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.wire-bulletin:has(.wire-bulletin__action:hover) {
+  background: var(--bg-soft);
 }
 
 .wire-bulletin__action:hover {
@@ -155,8 +126,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wire-bulletin__score--flash,
-  .wire-bulletin__just-in {
+  .wire-bulletin__score--flash {
     animation: none;
   }
 }

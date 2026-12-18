@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useIsFetching, useQueryClient } from '@tanstack/react-query';
 import type { Game } from '../../../../api/_lib/types';
 import BoxScoreModal from '../BoxScoreModal';
+import CompactGame from '../CompactGame';
 import ScoreCard from '../ScoreCard';
 import WireBulletin from '../WireBulletin';
 import TeamSelector from '../TeamSelector';
@@ -64,10 +65,11 @@ function SkeletonCard() {
 
 interface SportWidgetProps {
   sport: string;
+  compact?: boolean;
   isReorderable?: boolean;
 }
 
-export default function SportWidget({ sport, isReorderable = true }: SportWidgetProps) {
+export default function SportWidget({ sport, compact = false, isReorderable = true }: SportWidgetProps) {
   const meta = SPORT_META[sport] ?? SPORT_META.nba;
   const defaultTheme = DEFAULT_THEME[sport] ?? DEFAULT_THEME.nba;
   const theme = useTheme();
@@ -106,16 +108,14 @@ export default function SportWidget({ sport, isReorderable = true }: SportWidget
   const isFavoriteGame = (game: Game) =>
     favorites.includes(game.homeTeam?.id) || favorites.includes(game.awayTeam?.id);
 
-  const favoriteGames = games.filter(isFavoriteGame);
-  const otherGames = games.filter((game) => !isFavoriteGame(game));
-
-  const lastUpdatedLabel = lastUpdated
-    ? `Updated ${lastUpdated.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`
-    : 'Not yet updated';
-
-  const summaryLabel = favorites.length > 0
-    ? `${favoriteGames.length} favorite game${favoriteGames.length === 1 ? '' : 's'} · ${games.length} total today`
-    : `${games.length} game${games.length === 1 ? '' : 's'} today`;
+  // Partition without mutating the query cache. Preserve feed order within each group.
+  const favoritesToday = games.filter(isFavoriteGame);
+  const others = games.filter((game) => !isFavoriteGame(game));
+  const live = [...favoritesToday, ...others].filter((game) => game.status === 'live');
+  const favoriteGames = favoritesToday.filter((game) => game.status !== 'live');
+  const otherGames = others.filter((game) => game.status !== 'live');
+  const lead = live[0] ?? favoriteGames[0] ?? otherGames[0];
+  const summaryLabel = `${games.length} game${games.length === 1 ? '' : 's'} today`;
 
   const dynamicPrimary = normalizeHexColor(
     favorites.map((teamId) => teamColors[teamId]).find(Boolean),
@@ -129,23 +129,13 @@ export default function SportWidget({ sport, isReorderable = true }: SportWidget
     '--widget-accent-ring': rgba(dynamicPrimary, 0.3),
   } as CSSProperties;
 
-  const renderGame = (game: Game) => (
-    isWire
-      ? (
-        <WireBulletin
-          key={game.id}
-          game={game}
-          onOpenBoxScore={() => setSelectedGame(game)}
-        />
-      )
-      : (
-        <ScoreCard
-          key={game.id}
-          game={game}
-          onOpenBoxScore={() => setSelectedGame(game)}
-        />
-      )
-  );
+  const EditorialGame = isWire ? WireBulletin : ScoreCard;
+  const renderGame = (game: Game) => {
+    const open = () => setSelectedGame(game);
+    return compact
+      ? <CompactGame key={game.id} game={game} onOpenBoxScore={open} />
+      : <EditorialGame key={game.id} game={game} featured={game === lead} onOpenBoxScore={open} />;
+  };
 
   return (
     <div className={`sport-widget sport-widget--${sport}${isWire ? ' sport-widget--wire' : ''}`} style={widgetStyle}>
@@ -160,13 +150,8 @@ export default function SportWidget({ sport, isReorderable = true }: SportWidget
           </div>
         </div>
         <div className="sport-widget__header-right">
-          {isWire ? (
-            <span className="sport-widget__updated sport-widget__updated--wire" aria-live="polite">
-              <i className="sport-widget__live-dot" aria-hidden="true"></i>
-              Receiving · updated {relativeUpdated}
-            </span>
-          ) : (
-            <span className="sport-widget__updated" aria-live="polite">{lastUpdatedLabel}</span>
+          {!showStandings && lastUpdated && (
+            <span className="sport-widget__updated">Updated {relativeUpdated}</span>
           )}
           <button
             className={`sport-widget__refresh${(showStandings ? isStandingsLoading : isLoading) ? ' sport-widget__refresh--spinning' : ''}`}
@@ -190,7 +175,7 @@ export default function SportWidget({ sport, isReorderable = true }: SportWidget
         </div>
       </header>
 
-      {isWire && (
+      {isWire && !compact && (
         <div className="sport-widget__perf" aria-hidden="true">
           {PERFORATION_DOTS.map((_, i) => <i key={i} />)}
         </div>
@@ -241,11 +226,19 @@ export default function SportWidget({ sport, isReorderable = true }: SportWidget
 
         {!showStandings && !isInitialLoad && !error && games.length > 0 && (
           <>
+            {live.length > 0 && (
+              <section aria-label="Live games">
+                {live.map((game) => (
+                  <div key={game.id} className="sport-widget__live-game">
+                    {isFavoriteGame(game) && <p className="sport-widget__section-label">★ Favorite</p>}
+                    {renderGame(game)}
+                  </div>
+                ))}
+              </section>
+            )}
             {favoriteGames.length > 0 && (
               <section aria-label="Favorite teams' games">
-                {favorites.length > 0 && (
-                  <p className="sport-widget__section-label">⭐ Favorites</p>
-                )}
+                <p className="sport-widget__section-label">⭐ Favorites</p>
                 {favoriteGames.map(renderGame)}
               </section>
             )}
@@ -253,7 +246,7 @@ export default function SportWidget({ sport, isReorderable = true }: SportWidget
             {otherGames.length > 0 && (
               <section aria-label="All other games">
                 {favoriteGames.length > 0 && (
-                  <p className="sport-widget__section-label">All games</p>
+                  <p className="sport-widget__section-label">Other games</p>
                 )}
                 {otherGames.map(renderGame)}
               </section>

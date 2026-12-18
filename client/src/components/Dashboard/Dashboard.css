@@ -6,7 +6,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 18px;
+  padding: 14px 18px 0;
+  flex-wrap: wrap;
   position: relative;
 }
 
@@ -14,7 +15,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 14px;
+  padding: 0 12px;
+  min-height: 38px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-card);
@@ -34,7 +36,34 @@
   background: var(--bg-card-hover);
 }
 
+.dashboard__layouts {
+  display: flex;
+  margin-left: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.dashboard__layouts button {
+  padding: 0 12px;
+  min-height: 36px;
+  font: 600 0.82rem var(--font);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+}
+
+.dashboard__layouts button[aria-pressed="true"] {
+  color: var(--bg-page);
+  background: var(--text-primary);
+}
+
+.dashboard__layouts button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+
 .dashboard__sport-picker {
+  flex-basis: 100%;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -65,7 +94,7 @@
 @media (max-width: 768px) {
   .dashboard__toolbar {
     flex-wrap: wrap;
-    padding: 10px 12px;
+    padding: 10px 0;
     gap: 8px;
   }
 
