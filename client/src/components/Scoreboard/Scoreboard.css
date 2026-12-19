@@ -160,6 +160,15 @@ footer.scoreboard__bar {
   border-right: 1px solid #344150;
 }
 
+.scoreboard__ticker time {
+  display: block;
+  margin-top: .2em;
+  color: #c5d0dc;
+  font-size: max(11px, .85em);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
 .scoreboard__track {
   flex: 1;
   min-width: 0;

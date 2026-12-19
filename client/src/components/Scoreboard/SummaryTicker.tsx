@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import type { Game } from '../../../../api/_lib/types';
+import { formatScheduledTime } from '../../utils/gameStatus';
 import { useSummary } from '../../api/queries';
+import { formatTicker } from './formatTicker';
 
 interface Props {
   sport: string;
@@ -14,7 +16,8 @@ const labels = { scheduled: 'Preview', live: 'Update', final: 'Recap' };
 export default function SummaryTicker({ sport, game, onDeadline }: Props) {
   const state = states[game.status];
   const { data } = useSummary(sport, game.id, state);
-  const summary = data?.gameState === state ? data.summary.trim() : '';
+  const summary = data?.gameState === state ? formatTicker(data.summary, state === 'pre') : '';
+  const asOf = state === 'in' && data?.generatedAt ? formatScheduledTime(data.generatedAt) : '';
   const text = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -56,7 +59,10 @@ export default function SummaryTicker({ sport, game, onDeadline }: Props) {
   if (!summary) return null;
   return (
     <aside className="scoreboard__ticker" aria-label="Generated game summary">
-      <strong>{labels[game.status]}</strong>
+      <strong>
+        {labels[game.status]}
+        {asOf && <time dateTime={data?.generatedAt}>{asOf}</time>}
+      </strong>
       <div className="scoreboard__track">
         <span ref={text}>{summary}</span>
       </div>

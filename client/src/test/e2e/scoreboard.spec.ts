@@ -155,17 +155,20 @@ test('a live game ending while paused replaces the update with a recap', async (
   await page.clock.install();
   let final = false;
   await page.route('**/api/summary/nba/1', route => route.fulfill({ json: final
-    ? { gameState: 'post', summary: 'Atlanta won the game.' }
-    : { gameState: 'in', summary: 'Atlanta leads by eight.' },
+    ? { gameState: 'post', summary: 'Atlanta won the game 104-99.' }
+    : { gameState: 'in', summary: '**Atlanta** _leads_ **96–88** after a *surge*.', generatedAt: '2026-12-19T01:49:14Z' },
   }));
   const board = await openBoard(page, false, () => 120, () => final ? 'final' : 'live');
   await board.getByLabel('Pause rotation').click();
   const ticker = board.getByLabel('Generated game summary');
   await expect(ticker).toContainText('Atlanta leads');
+  await expect(ticker.locator('time')).toHaveText('8:49 PM ET');
+  await expect(ticker.locator('.scoreboard__track')).toHaveText('Atlanta leads after a surge.');
   final = true;
   await page.clock.fastForward(31000);
-  await expect(ticker).toContainText('Atlanta won');
+  await expect(ticker.locator('.scoreboard__track')).toHaveText('Atlanta won the game.');
   await expect(ticker).toContainText('Recap');
+  await expect(ticker.locator('time')).toHaveCount(0);
 });
 
 test('a late summary gets a full pass before rotation', async ({ page }) => {
