@@ -156,7 +156,7 @@ test('a live game ending while paused replaces the update with a recap', async (
   let final = false;
   await page.route('**/api/summary/nba/1', route => route.fulfill({ json: final
     ? { gameState: 'post', summary: 'Atlanta won the game 104-99.' }
-    : { gameState: 'in', summary: '**Atlanta** _leads_ **96–88** after a *surge*.', generatedAt: '2026-12-19T01:49:14Z' },
+    : { gameState: 'in', summary: '**Atlanta** _leads_ **96–88** after a *surge* with 8:32 remaining in the fourth quarter.', generatedAt: '2026-12-19T01:49:14Z' },
   }));
   const board = await openBoard(page, false, () => 120, () => final ? 'final' : 'live');
   await board.getByLabel('Pause rotation').click();
