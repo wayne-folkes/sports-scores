@@ -1,0 +1,204 @@
+.arena-stage {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  perspective: 170vmax;
+  background:
+    radial-gradient(ellipse at 50% 0%, #96c9ff21, transparent 60%),
+    radial-gradient(ellipse at 50% 95%, #73b8f312, transparent 45%);
+}
+
+.arena-rotor {
+  --width: min(94cqw, 198cqh);
+  --height: min(84cqh, 52cqw);
+  --turn: 90deg;
+  --hinge: center center calc(var(--height) / -2);
+  width: var(--width);
+  height: var(--height);
+  transform-style: preserve-3d;
+  transform-origin: var(--hinge);
+}
+
+.arena-reverse { --turn: -90deg; }
+
+.arena-turn {
+  animation: arena-flip 960ms cubic-bezier(.42,.05,.18,1);
+}
+
+.arena-prior {
+  position: absolute;
+  inset: 0;
+  transform-origin: var(--hinge);
+  transform: rotateX(var(--turn));
+  backface-visibility: hidden;
+  visibility: hidden;
+  animation: arena-out 960ms linear;
+}
+
+@keyframes arena-flip {
+  from { transform: rotateX(calc(-1 * var(--turn))); }
+  45% { transform: scale(.83) rotateX(calc(-.48 * var(--turn))); }
+  to { transform: rotateX(0); }
+}
+
+@keyframes arena-out {
+  from, 99% { visibility: visible; }
+  to { visibility: hidden; }
+}
+
+.arena-face {
+  --unit: min(1cqw, 1.62cqh);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 20% 1fr;
+  width: 100%;
+  height: 100%;
+  padding: calc(1.25 * var(--unit));
+  gap: calc(.9 * var(--unit));
+  border: 1px solid #738091;
+  border-radius: calc(1.8 * var(--unit));
+  background: linear-gradient(165deg, #526071, #1e2632 18%, #131a24 75%, #303a48);
+  box-shadow:
+    0 1px 0 #a0aebe inset, 0 -3px 0 #07090e inset,
+    0 calc(.55 * var(--unit)) #151a20, 0 calc(.7 * var(--unit)) #020406,
+    0 calc(2 * var(--unit)) calc(3 * var(--unit)) #0009;
+  font-family: 'Barlow Condensed', sans-serif;
+  color: #f3f7ff;
+  text-transform: uppercase;
+  backface-visibility: hidden;
+}
+
+.arena-strip,
+.arena-team {
+  border-radius: calc(.8 * var(--unit));
+  box-shadow: inset 0 2px 5px #000b, 0 1px 0 #ffffff30;
+  background-color: #090e15;
+  min-height: 0;
+  min-width: 0;
+}
+
+.arena-strip {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 2.4fr 1fr;
+  align-items: center;
+  text-align: center;
+  font: 600 calc(1.95 * var(--unit))/1 'IBM Plex Mono', monospace;
+  font-variant-numeric: tabular-nums;
+  color: #bbc9d8;
+  background-image: linear-gradient(90deg, #1b2637, transparent 36% 64%, #1b2637);
+}
+
+.arena-strip strong {
+  font: 700 calc(4.2 * var(--unit))/1 'Barlow Condensed', sans-serif;
+  letter-spacing: .03em;
+  color: #ffd18b;
+  text-shadow: 0 0 .6em #fd94274a;
+}
+
+.arena-live { color: #ff796b; }
+
+.arena-team {
+  --side: #77d9ff;
+  display: grid;
+  grid-template-rows: 37% minmax(0, 1fr);
+  border-top: calc(.28 * var(--unit)) solid var(--side);
+  background-image:
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--side) 15%, transparent), transparent 70%),
+    radial-gradient(#f4faff09 1px, transparent 1px);
+  background-size: auto, 4px 4px;
+}
+
+.arena-team--home { --side: #ffb657; }
+
+.arena-identity {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(1.55 * var(--unit));
+  min-width: 0;
+  padding: 0 calc(1.35 * var(--unit));
+}
+
+.arena-crest {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(8.4 * var(--unit));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(#fff, #e2e8f3);
+  color: #182236;
+  font: 800 calc(2.6 * var(--unit))/1 'Barlow Condensed', sans-serif;
+  box-shadow: 0 0 0 2px #ffffff4a, 0 5px 12px #0005;
+}
+
+.arena-crest img { width: 81%; height: 81%; object-fit: contain; }
+
+.arena-team-copy {
+  min-width: 0;
+  font: 600 calc(1.45 * var(--unit))/1.4 'IBM Plex Mono', monospace;
+  letter-spacing: .12em;
+  color: var(--side);
+}
+
+.arena-team-copy strong {
+  display: block;
+  font: 400 calc(4.5 * var(--unit))/1.05 'Bebas Neue', Impact, sans-serif;
+  letter-spacing: .015em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  color: #fff;
+}
+
+.arena-digits {
+  position: relative;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  padding: 0 6% calc(2.3 * var(--unit));
+  color: #fff4d7;
+  filter: drop-shadow(0 0 calc(.6 * var(--unit)) #ffd28a38);
+}
+
+.arena-digits svg { height: 100%; min-width: 0; max-width: 33.33%; }
+
+.arena-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+
+@container (aspect-ratio < 1/1) {
+  .arena-rotor {
+    --height: min(83cqh, 123cqw);
+    --width: 94cqw;
+  }
+
+  .arena-face {
+    --unit: min(1.4cqw, 1.2cqh);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 16% repeat(2, minmax(0, 1fr));
+  }
+
+  .arena-team {
+    grid-template-rows: 43% minmax(0, 1fr);
+  }
+
+  .arena-crest { width: calc(10 * var(--unit)); }
+  .arena-team-copy { font-size: calc(1.9 * var(--unit)); }
+  .arena-team-copy strong { font-size: calc(5.5 * var(--unit)); }
+  .arena-strip strong { font-size: calc(4.4 * var(--unit)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arena-turn, .arena-prior { animation: none; }
+}

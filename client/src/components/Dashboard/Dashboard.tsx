@@ -3,6 +3,7 @@ import { ResponsiveGridLayout, useContainerWidth } from 'react-grid-layout';
 import 'react-grid-layout/css/styles.css';
 import 'react-resizable/css/styles.css';
 import SportWidget from '../SportWidget';
+import Scoreboard from '../Scoreboard';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
 import './Dashboard.css';
 
@@ -66,6 +67,7 @@ export default function Dashboard() {
   const [visibleSports, setVisibleSports] = useLocalStorage<string[]>('visibleSports', ['nba', 'mlb']);
   const [layout, setLayout] = useLocalStorage('scoreLayout', 'editorial');
   const compact = layout === 'compact';
+  const [showBoard, setShowBoard] = useState(false);
   const [showSportPicker, setShowSportPicker] = useState(false);
   const { width, containerRef } = useContainerWidth();
   const isMobile = useIsMobile(768);
@@ -88,6 +90,20 @@ export default function Dashboard() {
         >
           Sports
         </button>
+        <button
+          className="dashboard__toggle-btn dashboard__board"
+          aria-label="Open 3D scoreboard"
+          aria-haspopup="dialog"
+          title="Open 3D scoreboard"
+          onClick={() => setShowBoard(true)}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="14" rx="2" />
+            <path d="M8 21h8M12 18v3" />
+            <path d="M10 8l5 3-5 3z" fill="currentColor" strokeLinejoin="round" />
+          </svg>
+          3D<span>Scoreboard</span>
+        </button>
         <div className="dashboard__layouts" role="group" aria-label="Score layout">
           <button aria-pressed={!compact} onClick={() => setLayout('editorial')}>Editorial</button>
           <button aria-pressed={compact} onClick={() => setLayout('compact')}>Compact</button>
@@ -107,6 +123,7 @@ export default function Dashboard() {
           </div>
         )}
       </div>
+      {showBoard && <Scoreboard sports={visibleSports} onClose={() => setShowBoard(false)} />}
       <div ref={containerRef} className="dashboard-container">
         {isMobile && (
           <div className="dashboard-mobile-stack">

@@ -13,6 +13,7 @@
 - **Favorite teams** — live games lead each sport, with favorites first among live games and again among the remaining games
 - **Auto-refresh** — scores update every 30 seconds; pauses automatically when the browser tab is hidden (Page Visibility API)
 - **Themes** — choose from six themes, including The Wire (default), with newspaper headlines, status stamps and tabular scores
+- **3D scoreboard** — open the monitor button beside Sports to cycle through your selected leagues every 10 seconds. Choose 5, 10, 15 or 30 seconds, pause, step between games, or filter to live games. The fullscreen button expands the display on supported devices. In landscape, a generated preview, update or recap scrolls beneath the score when available. The selected interval is a minimum so the text can finish.
 - **Score layouts** — choose Editorial (default) for a lead headline and detailed team rows or Compact for condensed matchups. The layout and theme are saved independently in this browser.
 - **Box scores** — open live/final games to view a team-vs-team stat breakdown from ESPN's summary endpoint (NFL adds passing, rushing and receiving leaders)
 - **AI summaries** — Amazon Bedrock generates game updates and recaps when configured. See [deployment and production checks](docs/deployment.md).
