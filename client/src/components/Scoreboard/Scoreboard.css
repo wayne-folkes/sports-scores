@@ -139,3 +139,42 @@ footer.scoreboard__bar {
   .scoreboard__bar button[aria-pressed] { padding: 0 7px; }
   .scoreboard__bar output { font-size: 12px; }
 }
+
+.scoreboard__ticker {
+  display: flex;
+  align-items: center;
+  flex: none;
+  margin: 0 3%;
+  border-block: 1px solid #344150;
+  background: #0a1019;
+  font-size: clamp(16px, 1.75vw, 36px);
+  line-height: 1.45;
+}
+
+.scoreboard__ticker strong {
+  color: #ffd18b;
+  font: 600 .7em 'IBM Plex Mono', monospace;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding: .65em 1em;
+  border-right: 1px solid #344150;
+}
+
+.scoreboard__track {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding-block: .35em;
+}
+
+.scoreboard__track span {
+  display: block;
+  white-space: nowrap;
+  width: max-content;
+  padding-inline: 1em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scoreboard__track { overflow: auto; max-height: 20dvh; }
+  .scoreboard__track span { white-space: normal; width: auto; }
+}

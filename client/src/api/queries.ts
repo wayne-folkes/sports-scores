@@ -4,6 +4,7 @@ import type {
   ScoreboardResponse,
   StandingsResponse,
   SummaryResponse,
+  SummaryGameState,
   TeamsResponse,
 } from '../../../api/_lib/types';
 import { BOXSCORE_POLL_INTERVAL, SCORES_POLL_INTERVAL } from '../constants';
@@ -67,9 +68,16 @@ export function useBoxscore(sport: string, eventId: string, isLive: boolean) {
 
 // Summaries are optional: "not available" responses resolve to null rather
 // than an error, so the modal just omits the section.
-export function useSummary(sport: string, eventId: string) {
-  return useQuery({
+export function useSummary(sport: string, eventId: string, state?: SummaryGameState) {
+  return useQuery<SummaryResponse | null>({
     queryKey: ['summary', sport, eventId],
+    // The rotating board revisits games often. A status change invalidates
+    // a cached preview immediately, even inside the normal cache window.
+    staleTime: (query) => {
+      if (!state || query.state.data?.gameState !== state) return 0;
+      return state === 'in' ? 180_000 : 86_400_000;
+    },
+    refetchInterval: state === 'in' ? 180_000 : false,
     queryFn: async ({ signal }): Promise<SummaryResponse | null> => {
       const res = await fetch(`/api/summary/${sport}/${eventId}`, { signal });
       if ([404, 502, 503].includes(res.status)) return null;

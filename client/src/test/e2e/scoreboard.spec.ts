@@ -4,7 +4,11 @@ const team = (name: string, abbreviation: string) => ({
   name, shortName: name, id: abbreviation, abbreviation, logo: '', record: '',
 });
 
-async function openBoard(page: Page, empty = false, onNba = () => 120) {
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/summary/**', route => route.fulfill({ status: 404 }));
+});
+
+async function openBoard(page: Page, empty = false, onNba = () => 120, status = () => 'live') {
   const nba = {
     id: '1', status: 'live', statusDetail: '1:11 - 4th', awayScore: 120, homeScore: 112,
     awayTeam: team('Hawks', 'ATL'), homeTeam: team('Nuggets', 'DEN'),
@@ -15,7 +19,7 @@ async function openBoard(page: Page, empty = false, onNba = () => 120) {
   };
   await page.route('**/api/teams/**', route => route.fulfill({ json: { teams: [] } }));
   await page.route('**/api/scores/**', route => route.fulfill({
-    json: { games: empty ? [] : [route.request().url().endsWith('nba') ? { ...nba, awayScore: onNba() } : mlb] },
+    json: { games: empty ? [] : [route.request().url().endsWith('nba') ? { ...nba, awayScore: onNba(), status: status() } : mlb] },
   }));
   await page.goto('/');
   if (!empty) await expect(page.getByRole('article')).toHaveCount(2);
@@ -111,4 +115,76 @@ test('a paused game gets fresh scores from the dashboard without extra requests'
   await expect(board.locator('.arena-face')).toContainText('121');
   await expect(board.locator('.arena-turn')).toHaveCount(0);
   expect(calls).toBe(2);
+});
+
+test('landscape ticker follows the active league, respects motion preferences and reuses summaries', async ({ page }) => {
+  const requests: string[] = [];
+  await page.route('**/api/summary/**', route => {
+    const sport = route.request().url().split('/').at(-2)!;
+    requests.push(sport);
+    const live = sport === 'nba';
+    return route.fulfill({ json: {
+      gameState: live ? 'in' : 'post',
+      summary: live ? 'Atlanta leads Denver by eight late in the fourth quarter.' : 'Cleveland held on for a one-run win in New York.',
+    } });
+  });
+  await page.setViewportSize({ width: 768, height: 1024 });
+  const board = await openBoard(page);
+  await board.getByLabel('Pause rotation').click();
+  const ticker = board.getByLabel('Generated game summary');
+  await expect(ticker).toHaveCount(0);
+  expect(requests).toEqual([]);
+
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(ticker).toContainText('Atlanta leads');
+  await expect.poll(() => ticker.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(1);
+  await board.getByLabel('Next game').click();
+  await expect(ticker).toContainText('Cleveland held');
+  await expect(ticker).not.toContainText('Atlanta');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(() => ticker.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+  await board.getByLabel('Previous game').click();
+  await expect(ticker).toContainText('Atlanta leads');
+  expect(requests).toEqual(['nba', 'mlb']);
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await expect(ticker).toHaveCount(0);
+});
+
+test('a live game ending while paused replaces the update with a recap', async ({ page }) => {
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await page.clock.install();
+  let final = false;
+  await page.route('**/api/summary/nba/1', route => route.fulfill({ json: final
+    ? { gameState: 'post', summary: 'Atlanta won the game.' }
+    : { gameState: 'in', summary: 'Atlanta leads by eight.' },
+  }));
+  const board = await openBoard(page, false, () => 120, () => final ? 'final' : 'live');
+  await board.getByLabel('Pause rotation').click();
+  const ticker = board.getByLabel('Generated game summary');
+  await expect(ticker).toContainText('Atlanta leads');
+  final = true;
+  await page.clock.fastForward(31000);
+  await expect(ticker).toContainText('Atlanta won');
+  await expect(ticker).toContainText('Recap');
+});
+
+test('a late summary gets a full pass before rotation', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.clock.install();
+  let release!: () => void;
+  const ready = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/api/summary/nba/1', async route => {
+    await ready;
+    await route.fulfill({ json: { gameState: 'in', summary: 'Atlanta leads Denver by eight points with just over a minute left in the fourth quarter.' } });
+  });
+  const board = await openBoard(page);
+  await page.clock.fastForward(7500);
+  release();
+  const ticker = board.getByLabel('Generated game summary');
+  await expect(ticker).toContainText('Atlanta leads');
+  await expect.poll(() => ticker.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(1);
+  await page.clock.fastForward(3000);
+  await expect(ticker).toContainText('Atlanta');
+  await page.clock.fastForward(15000);
+  await expect(board.locator('.arena-rotor > .arena-face')).toContainText('Guardians');
 });

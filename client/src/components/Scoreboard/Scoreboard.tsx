@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useQueries } from '@tanstack/react-query';
 import { scoreOptions } from '../../api/queries';
 import ScoreboardDisplay from './ScoreboardDisplay';
+import SummaryTicker from './SummaryTicker';
 import './Scoreboard.css';
 
 const labels: Record<string, string> = {
@@ -58,6 +59,15 @@ export default function Scoreboard({ sports, onClose }: ScoreboardProps) {
   const [fullscreenError, setFullscreenError] = useState(false);
   const [liveOnly, setLiveOnly] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [landscape, setLandscape] = useState(() => matchMedia('(orientation: landscape)').matches);
+  const [readUntil, setReadUntil] = useState(0);
+  const rotateAt = useRef(0);
+  useEffect(() => {
+    const media = matchMedia('(orientation: landscape)');
+    const update = () => setLandscape(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
   const [seconds, setSeconds] = useState(10);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [activeId, setActiveId] = useState('');
@@ -71,7 +81,7 @@ export default function Scoreboard({ sports, onClose }: ScoreboardProps) {
     const sport = sports[i];
     const ids = favorites[sport] ?? [];
     return (data?.games ?? []).map(game => ({
-      game,
+      game, sport,
       id: `${sport}:${game.id}`,
       league: labels[sport] ?? sport.toUpperCase(),
       favorite: ids.includes(game.awayTeam.id) || ids.includes(game.homeTeam.id),
@@ -95,14 +105,20 @@ export default function Scoreboard({ sports, onClose }: ScoreboardProps) {
   // Track a fixture by league and event rather than array position during polling.
   if (current && current.id !== activeId) setActiveId(current.id);
 
+  // A late summary can extend a slide, but never restart its base interval.
+  useEffect(() => {
+    rotateAt.current = Date.now() + seconds * 1000;
+  }, [activeId, seconds, paused, count]);
+
   useEffect(() => {
     if (paused || count < 2) return;
+    const deadline = Math.max(rotateAt.current, readUntil);
     const timer = window.setTimeout(() => {
       setDirection(1);
       setActiveId(nextId);
-    }, seconds * 1000);
+    }, Math.max(0, deadline - Date.now()));
     return () => clearTimeout(timer);
-  }, [activeId, nextId, seconds, paused, count]);
+  }, [activeId, nextId, seconds, paused, count, readUntil]);
 
   useEffect(() => {
     const element = dialog.current!;
@@ -185,6 +201,15 @@ export default function Scoreboard({ sports, onClose }: ScoreboardProps) {
             {!sports.length ? 'Select a sport on the dashboard.' : loading ? 'Loading scores…'
               : hasError ? 'Scores unavailable. Retrying automatically…' : 'No games today.'}
           </div>
+        )}
+
+        {landscape && current && (
+          <SummaryTicker
+            key={`${current.id}:${current.game.status}`}
+            sport={current.sport}
+            game={current.game}
+            onDeadline={setReadUntil}
+          />
         )}
 
         <footer className="scoreboard__bar">
